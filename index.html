@@ -15,26 +15,16 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
-          }
+          fontFamily: { sans: ['Inter', 'sans-serif'] }
         }
       }
     };
   </script>
   <script>
-    // Apply theme immediately to prevent flash of wrong mode
     (function () {
       try {
-        const savedTheme = localStorage.getItem('fliptrack_theme');
-        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        var saved = localStorage.getItem('fliptrack_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark');
         }
       } catch (e) {}
@@ -52,7 +42,7 @@
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 gap-3">
-        <!-- Logo -->
+        <!-- Brand -->
         <div class="flex items-center gap-2.5 shrink-0">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
@@ -67,42 +57,30 @@
 
         <!-- Desktop Tabs -->
         <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700" aria-label="Main navigation">
-          <button data-tab="dashboard" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Dashboard</button>
-          <button data-tab="inventory" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Inventory</button>
-          <button data-tab="expenses" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Expenses</button>
-          <button data-tab="mileage" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Mileage</button>
-          <button data-tab="sales" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Sales</button>
+          <button type="button" data-tab="dashboard" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Dashboard</button>
+          <button type="button" data-tab="inventory" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Inventory</button>
+          <button type="button" data-tab="expenses" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Expenses</button>
+          <button type="button" data-tab="mileage" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Mileage</button>
+          <button type="button" data-tab="sales" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Sales</button>
         </nav>
 
         <!-- Utilities -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Sync Status Indicator -->
-          <div id="sync-status" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300" title="Cloud Sync Status">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            <span id="sync-text">Connecting...</span>
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300" title="Data is saved privately in this browser">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Local Saved</span>
           </div>
 
-          <!-- Account Button -->
-          <button id="auth-btn" onclick="openAuthModal()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition-colors" title="Account & Cloud Sync">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span id="auth-btn-label" class="hidden sm:inline">Account</span>
-          </button>
-
-          <!-- Dark Mode Toggle -->
-          <button id="theme-toggle" onclick="toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
-            <!-- Sun Icon (shown in dark mode) -->
+          <button type="button" id="theme-toggle" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <!-- Moon Icon (shown in light mode) -->
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           </button>
 
-          <button onclick="openResetConfirm()" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-2.5 py-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="Clear or reset data">
+          <button type="button" id="btn-open-reset" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-2.5 py-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="Clear or reset data">
             Reset Data
           </button>
         </div>
@@ -110,58 +88,45 @@
 
       <!-- Mobile Tabs -->
       <div class="flex md:hidden items-center gap-1 pb-2.5 overflow-x-auto no-scrollbar">
-        <button data-tab="dashboard" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Dashboard</button>
-        <button data-tab="inventory" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Inventory</button>
-        <button data-tab="expenses" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Expenses</button>
-        <button data-tab="mileage" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Mileage</button>
-        <button data-tab="sales" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Sales</button>
+        <button type="button" data-tab="dashboard" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Dashboard</button>
+        <button type="button" data-tab="inventory" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Inventory</button>
+        <button type="button" data-tab="expenses" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Expenses</button>
+        <button type="button" data-tab="mileage" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Mileage</button>
+        <button type="button" data-tab="sales" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Sales</button>
       </div>
     </div>
   </header>
 
-  <!-- Main Content Area -->
+  <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <!-- Toast Notification Banner -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200">
-      <div id="toast-inner" class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium bg-slate-900 dark:bg-emerald-600 text-white">
+    <!-- Toast Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transition-all duration-200">
+      <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium bg-slate-900 dark:bg-emerald-600 text-white">
         <span id="toast-msg">Saved</span>
       </div>
     </div>
 
     <!-- ===================== VIEW: DASHBOARD ===================== -->
     <section id="view-dashboard" class="view-section space-y-6">
-      <!-- Quick Actions Bar -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm transition-colors">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Welcome back, Reseller</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Here’s a snapshot of your flipping business.</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Here is a live snapshot of your flipping business.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openSaleModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
-            <span>+ Log Sale</span>
-          </button>
-          <button onclick="openInventoryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">
-            <span>+ Add Stock</span>
-          </button>
-          <button onclick="openExpenseModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">
-            <span>+ Log Expense</span>
-          </button>
-          <button onclick="switchTab('mileage')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors">
-            <span>+ Log Mileage</span>
-          </button>
+          <button type="button" id="qa-sale" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">+ Log Sale</button>
+          <button type="button" id="qa-inv" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">+ Add Stock</button>
+          <button type="button" id="qa-exp" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">+ Log Expense</button>
+          <button type="button" id="qa-mil" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors">+ Log Mileage</button>
         </div>
       </div>
 
       <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dashboard-kpis">
-        <!-- Populated by JS -->
-      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dashboard-kpis"></div>
 
       <!-- Charts & Recent Activity -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Chart.js Financial Breakdown -->
         <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Revenue vs Expenses Bar Chart -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 flex flex-col transition-colors">
             <div class="mb-4">
               <h3 class="text-base font-bold text-slate-900 dark:text-white">Revenue vs. Expenses</h3>
@@ -172,7 +137,6 @@
             </div>
           </div>
 
-          <!-- Expense Categories Doughnut Chart -->
           <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 flex flex-col transition-colors">
             <div class="mb-4">
               <h3 class="text-base font-bold text-slate-900 dark:text-white">Expense Breakdown</h3>
@@ -184,7 +148,6 @@
           </div>
         </div>
 
-        <!-- Recent Activity Feed -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 flex flex-col transition-colors">
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">Recent Activity</h3>
@@ -200,36 +163,29 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-bold text-slate-900 dark:text-white">Inventory (Stock)</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Track purchased items, costs, listing status, and quick-sell them.</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Track purchased items, costs, listing status, and mark items sold in one click.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="exportInventoryCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
-            Export CSV
-          </button>
-          <button onclick="openInventoryModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">
-            <span>+ Add Stock Item</span>
-          </button>
+          <button type="button" id="btn-export-inv" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">Export CSV</button>
+          <button type="button" id="btn-add-inv" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">+ Add Stock Item</button>
         </div>
       </div>
 
-      <!-- Summary Pills -->
       <div id="inventory-summary" class="flex flex-wrap gap-2"></div>
 
-      <!-- Search & Filters -->
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3 transition-colors">
-        <input id="inv-search" type="text" placeholder="Search item name, SKU, or category..." oninput="renderInventory()" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
-        <select id="inv-filter-status" onchange="renderInventory()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+        <input id="inv-search" type="text" placeholder="Search item name, SKU, or category..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+        <select id="inv-filter-status" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
           <option value="All">All Statuses</option>
           <option value="In Stock">In Stock</option>
           <option value="Listed">Listed</option>
           <option value="Sold">Sold</option>
         </select>
-        <select id="inv-filter-cat" onchange="renderInventory()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+        <select id="inv-filter-cat" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
           <option value="All">All Categories</option>
         </select>
       </div>
 
-      <!-- Inventory Table -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
@@ -237,9 +193,9 @@
               <tr>
                 <th class="px-4 py-3">Item</th>
                 <th class="px-4 py-3">Category</th>
-                <th class="px-4 py-3">Purchased</th>
+                <th class="px-4 py-3">Date Acquired</th>
                 <th class="px-4 py-3 text-right">Cost</th>
-                <th class="px-4 py-3 text-right">Listed Price</th>
+                <th class="px-4 py-3 text-right">Listing Price</th>
                 <th class="px-4 py-3 text-center">Status</th>
                 <th class="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -259,42 +215,64 @@
           <p class="text-sm text-slate-500 dark:text-slate-400">Log inventory purchases, gas/mileage, supplies, shipping, and fees.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="switchTab('mileage')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors">
-            Mileage Calculator →
-          </button>
-          <button onclick="exportExpensesCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
-            Export CSV
-          </button>
-          <button onclick="openExpenseModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">
-            + Log Expense
-          </button>
+          <button type="button" id="btn-goto-mileage" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors">Mileage Calculator →</button>
+          <button type="button" id="btn-export-exp" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">Export CSV</button>
+          <button type="button" id="btn-add-exp" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">+ Log Expense</button>
         </div>
       </div>
 
-      <!-- Summary Pills -->
       <div id="expense-summary" class="flex flex-wrap gap-2"></div>
 
-      <!-- Filters -->
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3 transition-colors">
-        <input id="exp-search" type="text" placeholder="Search notes or description..." oninput="renderExpenses()" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30 focus:border-rose-500" />
-        <select id="exp-filter-cat" onchange="renderExpenses()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30">
+        <input id="exp-search" type="text" placeholder="Search description or category..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
+        <select id="exp-filter-cat" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30">
           <option value="All">All Categories</option>
-          <option value="Purchases">Purchases/Inventory</option>
-          <option value="Gas">Gas/Fuel</option>
+          <option value="Purchases">Purchases</option>
+          <option value="Gas">Gas</option>
           <option value="Mileage">Mileage</option>
           <option value="Supplies">Supplies</option>
           <option value="Shipping">Shipping</option>
           <option value="Fees">Fees</option>
           <option value="Other">Other</option>
         </select>
-        <input id="exp-filter-month" type="month" onchange="renderExpenses()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
+        <input id="exp-filter-month" type="month" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
       </div>
 
-      <!-- Expenses Table -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               <tr>
                 <th class="px-4 py-3">Date</th>
-                <th class="px-4 py-3">C
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3">Description</th>
+                <th class="px-4 py-3 text-right">Amount</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expenses-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+        <div id="expenses-empty" class="hidden py-12 text-center text-slate-400 dark:text-slate-500 text-sm">No expenses found for the selected filters.</div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: MILEAGE CALCULATOR ===================== -->
+    <section id="view-mileage" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">Mileage Calculator</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Calculate sourcing & delivery deductions and log them straight to your expenses.</p>
+        </div>
+        <button type="button" id="btn-export-mil" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors self-start sm:self-auto">Export CSV</button>
+      </div>
+
+      <div id="mileage-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 space-y-4 transition-colors">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Log a Sourcing Trip</h3>
+            <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200/70 dark:border-slate-700 text-xs font-semibold">
+              <button type="button" id="mode-direct" class="px-2.5 py-1 rounded-md transition-all">Miles</button>
+              <button ty
