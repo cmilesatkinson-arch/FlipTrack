@@ -4,25 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FlipTrack — Reseller Expense, Stock, Sales & Mileage Tracker</title>
+  <!-- Inline SVG Favicon to eliminate favicon.ico 404 -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cpath d='M16 7l-9 4.5v9L16 25l9-4.5v-9L16 7zm0 2.2l6.2 3.1L16 15.4l-6.2-3.1L16 9.2zm-7 5.2l6 3v5.8l-6-3v-5.8zm14 0v5.8l-6 3v-5.8l6-3z' fill='%23fff'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] }
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'sans-serif'] }
+          }
         }
-      }
-    };
+      };
+    }
   </script>
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('fliptrack_theme');
+        var saved = window.localStorage ? window.localStorage.getItem('fliptrack_theme') : null;
         if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark');
         }
@@ -42,7 +46,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 gap-3">
         <!-- Brand -->
-        <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="window.switchTab('dashboard')">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
@@ -56,21 +60,21 @@
 
         <!-- Desktop Tabs -->
         <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700" aria-label="Main navigation">
-          <button type="button" data-tab="dashboard" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Dashboard</button>
-          <button type="button" data-tab="inventory" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Inventory</button>
-          <button type="button" data-tab="expenses" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Expenses</button>
-          <button type="button" data-tab="mileage" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Mileage</button>
-          <button type="button" data-tab="sales" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Sales</button>
+          <button type="button" data-tab="dashboard" onclick="window.switchTab('dashboard')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Dashboard</button>
+          <button type="button" data-tab="inventory" onclick="window.switchTab('inventory')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Inventory</button>
+          <button type="button" data-tab="expenses" onclick="window.switchTab('expenses')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Expenses</button>
+          <button type="button" data-tab="mileage" onclick="window.switchTab('mileage')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Mileage</button>
+          <button type="button" data-tab="sales" onclick="window.switchTab('sales')" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Sales</button>
         </nav>
 
         <!-- Utilities -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300" title="Data is saved privately in this browser">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>Local Saved</span>
+          <div id="storage-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300" title="Data is saved privately in this browser">
+            <span id="storage-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="storage-label">Local Saved</span>
           </div>
 
-          <button type="button" id="theme-toggle" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <button type="button" id="theme-toggle" onclick="window.toggleTheme()" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
@@ -79,7 +83,7 @@
             </svg>
           </button>
 
-          <button type="button" id="btn-open-reset" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-2.5 py-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="Clear or reset data">
+          <button type="button" id="btn-open-reset" onclick="window.openModal('modal-reset')" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-2.5 py-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors" title="Clear or reset data">
             Reset Data
           </button>
         </div>
@@ -87,11 +91,11 @@
 
       <!-- Mobile Tabs -->
       <div class="flex md:hidden items-center gap-1 pb-2.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-tab="dashboard" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Dashboard</button>
-        <button type="button" data-tab="inventory" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Inventory</button>
-        <button type="button" data-tab="expenses" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Expenses</button>
-        <button type="button" data-tab="mileage" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Mileage</button>
-        <button type="button" data-tab="sales" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Sales</button>
+        <button type="button" data-tab="dashboard" onclick="window.switchTab('dashboard')" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Dashboard</button>
+        <button type="button" data-tab="inventory" onclick="window.switchTab('inventory')" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Inventory</button>
+        <button type="button" data-tab="expenses" onclick="window.switchTab('expenses')" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Expenses</button>
+        <button type="button" data-tab="mileage" onclick="window.switchTab('mileage')" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Mileage</button>
+        <button type="button" data-tab="sales" onclick="window.switchTab('sales')" class="nav-tab flex-1 text-center whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Sales</button>
       </div>
     </div>
   </header>
@@ -113,10 +117,10 @@
           <p class="text-sm text-slate-500 dark:text-slate-400">Here is a live snapshot of your flipping business.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="qa-sale" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">+ Log Sale</button>
-          <button type="button" id="qa-inv" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">+ Add Stock</button>
-          <button type="button" id="qa-exp" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">+ Log Expense</button>
-          <button type="button" id="qa-mil" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors">+ Log Mileage</button>
+          <button type="button" onclick="window.openSaleModal(null)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">+ Log Sale</button>
+          <button type="button" onclick="window.openInventoryModal(null)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">+ Add Stock</button>
+          <button type="button" onclick="window.openExpenseModal(null)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">+ Log Expense</button>
+          <button type="button" onclick="window.switchTab('mileage')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-colors">+ Log Mileage</button>
         </div>
       </div>
 
@@ -131,8 +135,9 @@
               <h3 class="text-base font-bold text-slate-900 dark:text-white">Revenue vs. Expenses</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Overall comparison & net profit</p>
             </div>
-            <div class="relative h-64 w-full flex-1">
+            <div class="relative h-64 w-full flex-1 flex items-center justify-center">
               <canvas id="revExpChart"></canvas>
+              <p id="revExpFallback" class="hidden text-xs text-slate-400 dark:text-slate-500 text-center">Chart unavailable (blocked by browser or offline).</p>
             </div>
           </div>
 
@@ -141,8 +146,9 @@
               <h3 class="text-base font-bold text-slate-900 dark:text-white">Expense Breakdown</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Spending by category</p>
             </div>
-            <div class="relative h-64 w-full flex-1">
+            <div class="relative h-64 w-full flex-1 flex items-center justify-center">
               <canvas id="expCatChart"></canvas>
+              <p id="expCatFallback" class="hidden text-xs text-slate-400 dark:text-slate-500 text-center">Chart unavailable (blocked by browser or offline).</p>
             </div>
           </div>
         </div>
@@ -165,22 +171,22 @@
           <p class="text-sm text-slate-500 dark:text-slate-400">Track purchased items, costs, listing status, and mark items sold in one click.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="btn-export-inv" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">Export CSV</button>
-          <button type="button" id="btn-add-inv" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">+ Add Stock Item</button>
+          <button type="button" onclick="window.exportInventoryCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">Export CSV</button>
+          <button type="button" onclick="window.openInventoryModal(null)" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">+ Add Stock Item</button>
         </div>
       </div>
 
       <div id="inventory-summary" class="flex flex-wrap gap-2"></div>
 
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3 transition-colors">
-        <input id="inv-search" type="text" placeholder="Search item name, SKU, or category..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
-        <select id="inv-filter-status" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+        <input id="inv-search" type="text" oninput="window.renderInventory()" placeholder="Search item name, SKU, or category..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+        <select id="inv-filter-status" onchange="window.renderInventory()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
           <option value="All">All Statuses</option>
           <option value="In Stock">In Stock</option>
           <option value="Listed">Listed</option>
           <option value="Sold">Sold</option>
         </select>
-        <select id="inv-filter-cat" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+        <select id="inv-filter-cat" onchange="window.renderInventory()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
           <option value="All">All Categories</option>
         </select>
       </div>
@@ -214,17 +220,17 @@
           <p class="text-sm text-slate-500 dark:text-slate-400">Log inventory purchases, gas/mileage, supplies, shipping, and fees.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btn-goto-mileage" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors">Mileage Calculator →</button>
-          <button type="button" id="btn-export-exp" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">Export CSV</button>
-          <button type="button" id="btn-add-exp" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">+ Log Expense</button>
+          <button type="button" onclick="window.switchTab('mileage')" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors">Mileage Calculator →</button>
+          <button type="button" onclick="window.exportExpensesCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">Export CSV</button>
+          <button type="button" onclick="window.openExpenseModal(null)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors">+ Log Expense</button>
         </div>
       </div>
 
       <div id="expense-summary" class="flex flex-wrap gap-2"></div>
 
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3 transition-colors">
-        <input id="exp-search" type="text" placeholder="Search description or category..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
-        <select id="exp-filter-cat" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30">
+        <input id="exp-search" type="text" oninput="window.renderExpenses()" placeholder="Search description or category..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
+        <select id="exp-filter-cat" onchange="window.renderExpenses()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30">
           <option value="All">All Categories</option>
           <option value="Purchases">Purchases</option>
           <option value="Gas">Gas</option>
@@ -234,7 +240,7 @@
           <option value="Fees">Fees</option>
           <option value="Other">Other</option>
         </select>
-        <input id="exp-filter-month" type="month" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
+        <input id="exp-filter-month" type="month" onchange="window.renderExpenses()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
       </div>
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden transition-colors">
@@ -263,7 +269,7 @@
           <h2 class="text-xl font-bold text-slate-900 dark:text-white">Mileage Calculator</h2>
           <p class="text-sm text-slate-500 dark:text-slate-400">Calculate sourcing & delivery deductions and log them straight to your expenses.</p>
         </div>
-        <button type="button" id="btn-export-mil" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors self-start sm:self-auto">Export CSV</button>
+        <button type="button" onclick="window.exportMileageCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors self-start sm:self-auto">Export CSV</button>
       </div>
 
       <div id="mileage-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
@@ -273,12 +279,12 @@
           <div class="flex items-center justify-between">
             <h3 class="text-base font-bold text-slate-900 dark:text-white">Log a Sourcing Trip</h3>
             <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200/70 dark:border-slate-700 text-xs font-semibold">
-              <button type="button" id="mode-direct" class="px-2.5 py-1 rounded-md transition-all">Miles</button>
-              <button type="button" id="mode-odometer" class="px-2.5 py-1 rounded-md transition-all">Odometer</button>
+              <button type="button" id="mode-direct" onclick="window.setMileageMode('direct')" class="px-2.5 py-1 rounded-md transition-all">Miles</button>
+              <button type="button" id="mode-odometer" onclick="window.setMileageMode('odometer')" class="px-2.5 py-1 rounded-md transition-all">Odometer</button>
             </div>
           </div>
 
-          <form id="form-mileage" class="space-y-4">
+          <form id="form-mileage" onsubmit="window.handleMileageSubmit(event)" class="space-y-4">
             <div>
               <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Trip Date *</label>
               <input id="mil-date" required type="date" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
@@ -291,17 +297,17 @@
 
             <div id="mil-direct-group">
               <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Miles Driven *</label>
-              <input id="mil-miles" type="number" step="0.1" min="0" placeholder="e.g., 42.5" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+              <input id="mil-miles" type="number" step="0.1" min="0" oninput="window.updateMileagePreview()" placeholder="e.g., 42.5" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
             </div>
 
             <div id="mil-odometer-group" class="hidden grid grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Start Odometer</label>
-                <input id="mil-start" type="number" step="0.1" min="0" placeholder="e.g., 54210" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+                <input id="mil-start" type="number" step="0.1" min="0" oninput="window.updateMileagePreview()" placeholder="e.g., 54210" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">End Odometer</label>
-                <input id="mil-end" type="number" step="0.1" min="0" placeholder="e.g., 54252.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+                <input id="mil-end" type="number" step="0.1" min="0" oninput="window.updateMileagePreview()" placeholder="e.g., 54252.5" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
               </div>
             </div>
 
@@ -310,7 +316,7 @@
                 <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400">Rate per Mile ($)</label>
                 <span class="text-[11px] text-slate-400 dark:text-slate-500">Editable IRS rate</span>
               </div>
-              <input id="mil-rate" required type="number" step="0.01" min="0" value="0.67" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+              <input id="mil-rate" required type="number" step="0.01" min="0" value="0.67" oninput="window.updateMileagePreview()" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
             </div>
 
             <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
@@ -358,16 +364,16 @@
           <p class="text-sm text-slate-500 dark:text-slate-400">Track completed sales, cost basis, fees, shipping, net profit, and Profit Margin %.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="btn-export-sale" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">Export CSV</button>
-          <button type="button" id="btn-add-sale" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">+ Log Sale</button>
+          <button type="button" onclick="window.exportSalesCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">Export CSV</button>
+          <button type="button" onclick="window.openSaleModal(null)" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">+ Log Sale</button>
         </div>
       </div>
 
       <div id="sales-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
       <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-3 transition-colors">
-        <input id="sale-search" type="text" placeholder="Search item name or platform..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
-        <select id="sale-filter-platform" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+        <input id="sale-search" type="text" oninput="window.renderSales()" placeholder="Search item name or platform..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        <select id="sale-filter-platform" onchange="window.renderSales()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
           <option value="All">All Platforms</option>
           <option value="eBay">eBay</option>
           <option value="Poshmark">Poshmark</option>
@@ -403,17 +409,17 @@
   </main>
 
   <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-8 py-4 text-center text-xs text-slate-400 dark:text-slate-500 transition-colors">
-    FlipTrack • Saved locally in your browser via <span class="font-medium text-slate-500 dark:text-slate-400">localStorage</span>. Use CSV exports regularly as a backup.
+    FlipTrack • Saved locally in your browser via <span class="font-medium text-slate-500 dark:text-slate-400">localStorage</span> (with in-memory fallback). Use CSV exports regularly as a backup.
   </footer>
 
   <!-- ===================== MODAL: INVENTORY ===================== -->
-  <div id="modal-inventory" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+  <div id="modal-inventory" onclick="if (event.target === this) window.closeModal('modal-inventory')" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-xl overflow-hidden border border-slate-200/80 dark:border-slate-800">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
         <h3 id="inv-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Add Stock Item</h3>
-        <button type="button" data-close="modal-inventory" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">✕</button>
+        <button type="button" onclick="window.closeModal('modal-inventory')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">✕</button>
       </div>
-      <form id="form-inventory" class="p-5 space-y-4">
+      <form id="form-inventory" onsubmit="window.handleInventorySubmit(event)" class="p-5 space-y-4">
         <input type="hidden" id="inv-id" />
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Item Name *</label>
@@ -452,7 +458,7 @@
           </select>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" data-close="modal-inventory" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="button" onclick="window.closeModal('modal-inventory')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm">Save Item</button>
         </div>
       </form>
@@ -460,13 +466,13 @@
   </div>
 
   <!-- ===================== MODAL: EXPENSE ===================== -->
-  <div id="modal-expense" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+  <div id="modal-expense" onclick="if (event.target === this) window.closeModal('modal-expense')" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl shadow-xl overflow-hidden border border-slate-200/80 dark:border-slate-800">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
         <h3 id="exp-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Log Expense</h3>
-        <button type="button" data-close="modal-expense" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">✕</button>
+        <button type="button" onclick="window.closeModal('modal-expense')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">✕</button>
       </div>
-      <form id="form-expense" class="p-5 space-y-4">
+      <form id="form-expense" onsubmit="window.handleExpenseSubmit(event)" class="p-5 space-y-4">
         <input type="hidden" id="exp-id" />
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -495,7 +501,7 @@
           <input id="exp-note" required type="text" placeholder="e.g., Poly mailers & tape (Amazon)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" data-close="modal-expense" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="button" onclick="window.closeModal('modal-expense')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">Save Expense</button>
         </div>
       </form>
@@ -503,13 +509,13 @@
   </div>
 
   <!-- ===================== MODAL: SALE ===================== -->
-  <div id="modal-sale" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+  <div id="modal-sale" onclick="if (event.target === this) window.closeModal('modal-sale')" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl shadow-xl overflow-hidden border border-slate-200/80 dark:border-slate-800">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
         <h3 id="sale-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Log Sale</h3>
-        <button type="button" data-close="modal-sale" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">✕</button>
+        <button type="button" onclick="window.closeModal('modal-sale')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg">✕</button>
       </div>
-      <form id="form-sale" class="p-5 space-y-4">
+      <form id="form-sale" onsubmit="window.handleSaleSubmit(event)" class="p-5 space-y-4">
         <input type="hidden" id="sale-id" />
         <input type="hidden" id="sale-inv-id" />
         <div>
@@ -536,19 +542,19 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Sale Price *</label>
-            <input id="sale-price" required type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <input id="sale-price" required type="number" step="0.01" min="0" oninput="window.updateSaleProfitPreview()" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Fees ($)</label>
-            <input id="sale-fees" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <input id="sale-fees" type="number" step="0.01" min="0" oninput="window.updateSaleProfitPreview()" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Shipping ($)</label>
-            <input id="sale-shipping" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <input id="sale-shipping" type="number" step="0.01" min="0" oninput="window.updateSaleProfitPreview()" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Cost Basis ($)</label>
-            <input id="sale-cogs" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+            <input id="sale-cogs" type="number" step="0.01" min="0" oninput="window.updateSaleProfitPreview()" placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
           </div>
         </div>
         <div class="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-800/70 rounded-xl px-4 py-3 flex items-center justify-between">
@@ -556,7 +562,7 @@
           <span id="sale-profit-preview" class="text-base font-extrabold text-emerald-700 dark:text-emerald-300">$0.00 (0.0%)</span>
         </div>
         <div class="flex justify-end gap-2 pt-1">
-          <button type="button" data-close="modal-sale" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+          <button type="button" onclick="window.closeModal('modal-sale')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Save Sale</button>
         </div>
       </form>
@@ -564,36 +570,69 @@
   </div>
 
   <!-- ===================== MODAL: RESET CONFIRM ===================== -->
-  <div id="modal-reset" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+  <div id="modal-reset" onclick="if (event.target === this) window.closeModal('modal-reset')" class="modal fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-4 border border-slate-200/80 dark:border-slate-800">
       <h3 class="text-base font-bold text-slate-900 dark:text-white">Reset FlipTrack Data?</h3>
       <p class="text-sm text-slate-600 dark:text-slate-400">Reload the sample demo data or wipe everything in this browser to start completely fresh.</p>
       <div class="flex flex-col gap-2">
-        <button type="button" id="btn-restore-sample" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white">Reload Sample Data</button>
-        <button type="button" id="btn-clear-all" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Clear All Data (Start Fresh)</button>
-        <button type="button" data-close="modal-reset" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+        <button type="button" onclick="window.restoreSampleData()" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-slate-700 hover:bg-slate-800 dark:hover:bg-slate-600 text-white">Reload Sample Data</button>
+        <button type="button" onclick="window.clearAllData()" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Clear All Data (Start Fresh)</button>
+        <button type="button" onclick="window.closeModal('modal-reset')" class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
       </div>
     </div>
   </div>
 
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
+    (function () {
       var STORAGE_KEY = 'fliptrack_data_v1';
+      var THEME_KEY = 'fliptrack_theme';
+      var memoryStore = {};
+      var usingMemoryFallback = false;
       var mileageMode = 'direct';
       var revExpChartInstance = null;
       var expCatChartInstance = null;
       var toastTimer = null;
 
-      function isDarkMode() {
-        return document.documentElement.classList.contains('dark');
+      // Safe localStorage helpers with in-memory fallback
+      function safeGetStorage(key) {
+        try {
+          if (typeof window.localStorage !== 'undefined' && window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (e) {
+          usingMemoryFallback = true;
+        }
+        return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
       }
 
-      function toggleTheme() {
-        var nowDark = document.documentElement.classList.toggle('dark');
+      function safeSetStorage(key, value) {
+        memoryStore[key] = value;
         try {
-          localStorage.setItem('fliptrack_theme', nowDark ? 'dark' : 'light');
-        } catch (e) {}
-        renderCharts();
+          if (typeof window.localStorage !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(key, value);
+            return true;
+          }
+        } catch (e) {
+          usingMemoryFallback = true;
+        }
+        return false;
+      }
+
+      function updateStorageBadge() {
+        var dot = document.getElementById('storage-dot');
+        var label = document.getElementById('storage-label');
+        if (!dot || !label) return;
+        if (usingMemoryFallback) {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          label.textContent = 'Session Only';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          label.textContent = 'Local Saved';
+        }
+      }
+
+      function isDarkMode() {
+        return document.documentElement.classList.contains('dark');
       }
 
       function todayISO() {
@@ -611,7 +650,7 @@
       }
 
       function escapeHtml(str) {
-        return String(str || '')
+        return String(str == null ? '' : str)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -620,7 +659,9 @@
 
       function showToast(msg) {
         var el = document.getElementById('toast');
-        document.getElementById('toast-msg').textContent = msg;
+        var msgEl = document.getElementById('toast-msg');
+        if (!el || !msgEl) return;
+        msgEl.textContent = msg;
         el.classList.remove('hidden');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
@@ -657,7 +698,7 @@
 
       function loadState() {
         try {
-          var raw = localStorage.getItem(STORAGE_KEY);
+          var raw = safeGetStorage(STORAGE_KEY);
           if (raw) {
             var parsed = JSON.parse(raw);
             return {
@@ -675,29 +716,37 @@
 
       function saveState(nextState) {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState || state));
+          safeSetStorage(STORAGE_KEY, JSON.stringify(nextState || state));
         } catch (e) {}
+        updateStorageBadge();
       }
 
       var state = loadState();
 
-      function openModal(id) {
+      // ---- GLOBAL UI FUNCTIONS ----
+      window.toggleTheme = function () {
+        var nowDark = document.documentElement.classList.toggle('dark');
+        safeSetStorage(THEME_KEY, nowDark ? 'dark' : 'light');
+        window.renderCharts();
+      };
+
+      window.openModal = function (id) {
         var m = document.getElementById(id);
         if (m) {
           m.classList.remove('hidden');
           m.classList.add('flex');
         }
-      }
+      };
 
-      function closeModal(id) {
+      window.closeModal = function (id) {
         var m = document.getElementById(id);
         if (m) {
           m.classList.add('hidden');
           m.classList.remove('flex');
         }
-      }
+      };
 
-      function switchTab(tab) {
+      window.switchTab = function (tab) {
         document.querySelectorAll('.view-section').forEach(function (sec) {
           sec.classList.add('hidden');
         });
@@ -717,11 +766,10 @@
           btn.classList.toggle('dark:hover:text-slate-200', !active);
         });
 
-        renderAll();
-      }
+        window.renderAll();
+      };
 
-      // ---- DASHBOARD & CHARTS ----
-      function renderDashboard() {
+      window.renderDashboard = function () {
         var totalRevenue = state.sales.reduce(function (s, x) { return s + Number(x.price || 0); }, 0);
         var totalFeesAndShip = state.sales.reduce(function (s, x) { return s + Number(x.fees || 0) + Number(x.shipping || 0); }, 0);
         var totalSalesCOGS = state.sales.reduce(function (s, x) { return s + Number(x.cogs || 0); }, 0);
@@ -733,146 +781,176 @@
         var activeItems = state.inventory.filter(function (i) { return i.status !== 'Sold'; });
         var activeInvValue = activeItems.reduce(function (s, i) { return s + Number(i.cost || 0); }, 0);
 
-        document.getElementById('dashboard-kpis').innerHTML =
-          '<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">' +
-            '<div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Total Revenue</span><span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">$</span></div>' +
-            '<p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">' + fmtMoney(totalRevenue) + '</p>' +
-            '<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">' + state.sales.length + ' completed sale' + (state.sales.length === 1 ? '' : 's') + '</p>' +
-          '</div>' +
-          '<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">' +
-            '<div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Total Expenses</span><span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">↘</span></div>' +
-            '<p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">' + fmtMoney(totalExpensesCombined) + '</p>' +
-            '<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Logged: ' + fmtMoney(totalLoggedExpenses) + ' • Fees/Ship: ' + fmtMoney(totalFeesAndShip) + '</p>' +
-          '</div>' +
-          '<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">' +
-            '<div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Net Profit</span><span class="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">↗</span></div>' +
-            '<p class="text-2xl font-extrabold ' + (netProfit >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400') + '">' + fmtMoney(netProfit) + '</p>' +
-            '<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">After COGS, fees & operating costs</p>' +
-          '</div>' +
-          '<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">' +
-            '<div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Active Inventory</span><span class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">#</span></div>' +
-            '<p class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">' + fmtMoney(activeInvValue) + '</p>' +
-            '<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">' + activeItems.length + ' item' + (activeItems.length === 1 ? '' : 's') + ' in stock / listed</p>' +
-          '</div>';
+        var kpisEl = document.getElementById('dashboard-kpis');
+        if (kpisEl) {
+          kpisEl.innerHTML =
+            '<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">' +
+              '<div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Total Revenue</span><span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">$</span></div>' +
+              '<p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">' + fmtMoney(totalRevenue) + '</p>' +
+              '<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">' + state.sales.length + ' completed sale' + (state.sales.length === 1 ? '' : 's') + '</p>' +
+            '</div>' +
+            '<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">' +
+              '<div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Total Expenses</span><span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">↘</span></div>' +
+              '<p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">' + fmtMoney(totalExpensesCombined) + '</p>' +
+              '<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Logged: ' + fmtMoney(totalLoggedExpenses) + ' • Fees/Ship: ' + fmtMoney(totalFeesAndShip) + '</p>' +
+            '</div>' +
+            '<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">' +
+              '<div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Net Profit</span><span class="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">↗</span></div>' +
+              '<p class="text-2xl font-extrabold ' + (netProfit >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400') + '">' + fmtMoney(netProfit) + '</p>' +
+              '<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">After COGS, fees & operating costs</p>' +
+            '</div>' +
+            '<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">' +
+              '<div class="flex items-center justify-between mb-2"><span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Active Inventory</span><span class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">#</span></div>' +
+              '<p class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">' + fmtMoney(activeInvValue) + '</p>' +
+              '<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">' + activeItems.length + ' item' + (activeItems.length === 1 ? '' : 's') + ' in stock / listed</p>' +
+            '</div>';
+        }
 
-        var feed = []
-          .concat(state.sales.map(function (s) { return { type: 'sale', date: s.date, title: s.item, subtitle: s.platform, amount: Number(s.price) }; }))
-          .concat(state.expenses.map(function (e) { return { type: 'expense', date: e.date, title: e.note, subtitle: e.category, amount: Number(e.amount) }; }))
-          .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); })
-          .slice(0, 6);
+        var feedEl = document.getElementById('recent-activity');
+        if (feedEl) {
+          var feed = []
+            .concat(state.sales.map(function (s) { return { type: 'sale', date: s.date, title: s.item, subtitle: s.platform, amount: Number(s.price) }; }))
+            .concat(state.expenses.map(function (e) { return { type: 'expense', date: e.date, title: e.note, subtitle: e.category, amount: Number(e.amount) }; }))
+            .sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); })
+            .slice(0, 6);
 
-        document.getElementById('recent-activity').innerHTML = feed.length
-          ? feed.map(function (item) {
-              return '<div class="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">' +
-                '<div class="flex items-center gap-3 min-w-0">' +
-                  '<div class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold ' + (item.type === 'sale' ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400') + '">' + (item.type === 'sale' ? '↗' : '↘') + '</div>' +
-                  '<div class="min-w-0"><p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">' + escapeHtml(item.title) + '</p><p class="text-xs text-slate-400 dark:text-slate-500">' + escapeHtml(item.date) + ' • ' + escapeHtml(item.subtitle) + '</p></div>' +
-                '</div>' +
-                '<span class="text-sm font-bold shrink-0 ' + (item.type === 'sale' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' + (item.type === 'sale' ? '+' : '-') + fmtMoney(item.amount) + '</span>' +
-              '</div>';
-            }).join('')
-          : '<p class="text-sm text-slate-400 dark:text-slate-500 text-center py-8">No recent activity yet.</p>';
+          feedEl.innerHTML = feed.length
+            ? feed.map(function (item) {
+                return '<div class="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">' +
+                  '<div class="flex items-center gap-3 min-w-0">' +
+                    '<div class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center text-xs font-bold ' + (item.type === 'sale' ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400' : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400') + '">' + (item.type === 'sale' ? '↗' : '↘') + '</div>' +
+                    '<div class="min-w-0"><p class="text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">' + escapeHtml(item.title) + '</p><p class="text-xs text-slate-400 dark:text-slate-500">' + escapeHtml(item.date) + ' • ' + escapeHtml(item.subtitle) + '</p></div>' +
+                  '</div>' +
+                  '<span class="text-sm font-bold shrink-0 ' + (item.type === 'sale' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' + (item.type === 'sale' ? '+' : '-') + fmtMoney(item.amount) + '</span>' +
+                '</div>';
+              }).join('')
+            : '<p class="text-sm text-slate-400 dark:text-slate-500 text-center py-8">No recent activity yet.</p>';
+        }
 
-        renderCharts();
-      }
+        window.renderCharts();
+      };
 
-      function renderCharts() {
-        if (typeof Chart === 'undefined') return;
-        var dark = isDarkMode();
-        var textColor = dark ? '#cbd5e1' : '#475569';
-        var gridColor = dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.25)';
-
-        var totalRevenue = state.sales.reduce(function (s, x) { return s + Number(x.price || 0); }, 0);
-        var totalFeesAndShip = state.sales.reduce(function (s, x) { return s + Number(x.fees || 0) + Number(x.shipping || 0); }, 0);
-        var totalSalesCOGS = state.sales.reduce(function (s, x) { return s + Number(x.cogs || 0); }, 0);
-        var totalLoggedExpenses = state.expenses.reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
-        var totalExpensesCombined = totalLoggedExpenses + totalFeesAndShip;
-        var nonPurchaseExpenses = state.expenses.filter(function (e) { return e.category !== 'Purchases'; }).reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
-        var netProfit = totalRevenue - totalFeesAndShip - totalSalesCOGS - nonPurchaseExpenses;
-
+      window.renderCharts = function () {
         var revCanvas = document.getElementById('revExpChart');
-        if (revCanvas) {
-          if (revExpChartInstance) revExpChartInstance.destroy();
-          revExpChartInstance = new Chart(revCanvas, {
-            type: 'bar',
-            data: {
-              labels: ['Revenue', 'Expenses', 'Net Profit'],
-              datasets: [{
-                label: 'Amount ($)',
-                data: [totalRevenue, totalExpensesCombined, netProfit],
-                backgroundColor: [
-                  'rgba(16, 185, 129, 0.85)',
-                  'rgba(244, 63, 94, 0.85)',
-                  netProfit >= 0 ? 'rgba(20, 184, 166, 0.85)' : 'rgba(225, 29, 72, 0.85)'
-                ],
-                borderRadius: 8,
-                maxBarThickness: 56
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: {
-                legend: { display: false },
-                tooltip: { callbacks: { label: function (ctx) { return fmtMoney(ctx.parsed.y); } } }
-              },
-              scales: {
-                x: { ticks: { color: textColor, font: { family: 'Inter', weight: '600' } }, grid: { display: false } },
-                y: { ticks: { color: textColor, font: { family: 'Inter' }, callback: function (v) { return '$' + v; } }, grid: { color: gridColor } }
-              }
-            }
-          });
-        }
-
+        var revFallback = document.getElementById('revExpFallback');
         var catCanvas = document.getElementById('expCatChart');
-        if (catCanvas) {
-          var catTotals = { Purchases: 0, Gas: 0, Mileage: 0, Supplies: 0, Shipping: 0, Fees: 0, Other: 0 };
-          state.expenses.forEach(function (e) {
-            catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount || 0);
-          });
-          var entries = Object.keys(catTotals).map(function (k) { return [k, catTotals[k]]; }).filter(function (pair) { return pair[1] > 0; });
-          var labels = entries.length ? entries.map(function (e) { return e[0]; }) : ['No Data'];
-          var values = entries.length ? entries.map(function (e) { return e[1]; }) : [1];
-          var colors = entries.length ? ['#3b82f6', '#f97316', '#f59e0b', '#a855f7', '#06b6d4', '#f43f5e', '#64748b'] : [dark ? '#334155' : '#e2e8f0'];
+        var catFallback = document.getElementById('expCatFallback');
 
-          if (expCatChartInstance) expCatChartInstance.destroy();
-          expCatChartInstance = new Chart(catCanvas, {
-            type: 'doughnut',
-            data: {
-              labels: labels,
-              datasets: [{
-                data: values,
-                backgroundColor: colors,
-                borderColor: dark ? '#0f172a' : '#ffffff',
-                borderWidth: 2
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              cutout: '62%',
-              plugins: {
-                legend: { position: 'bottom', labels: { color: textColor, padding: 12, boxWidth: 12, font: { family: 'Inter', size: 11 } } },
-                tooltip: { callbacks: { label: function (ctx) { return entries.length ? ' ' + ctx.label + ': ' + fmtMoney(ctx.parsed) : ' No expenses logged'; } } }
-              }
-            }
-          });
+        if (typeof Chart === 'undefined') {
+          if (revCanvas) revCanvas.classList.add('hidden');
+          if (revFallback) revFallback.classList.remove('hidden');
+          if (catCanvas) catCanvas.classList.add('hidden');
+          if (catFallback) catFallback.classList.remove('hidden');
+          return;
         }
-      }
+
+        if (revCanvas) revCanvas.classList.remove('hidden');
+        if (revFallback) revFallback.classList.add('hidden');
+        if (catCanvas) catCanvas.classList.remove('hidden');
+        if (catFallback) catFallback.classList.add('hidden');
+
+        try {
+          var dark = isDarkMode();
+          var textColor = dark ? '#cbd5e1' : '#475569';
+          var gridColor = dark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(148, 163, 184, 0.25)';
+
+          var totalRevenue = state.sales.reduce(function (s, x) { return s + Number(x.price || 0); }, 0);
+          var totalFeesAndShip = state.sales.reduce(function (s, x) { return s + Number(x.fees || 0) + Number(x.shipping || 0); }, 0);
+          var totalSalesCOGS = state.sales.reduce(function (s, x) { return s + Number(x.cogs || 0); }, 0);
+          var totalLoggedExpenses = state.expenses.reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
+          var totalExpensesCombined = totalLoggedExpenses + totalFeesAndShip;
+          var nonPurchaseExpenses = state.expenses.filter(function (e) { return e.category !== 'Purchases'; }).reduce(function (s, x) { return s + Number(x.amount || 0); }, 0);
+          var netProfit = totalRevenue - totalFeesAndShip - totalSalesCOGS - nonPurchaseExpenses;
+
+          if (revCanvas) {
+            if (revExpChartInstance) revExpChartInstance.destroy();
+            revExpChartInstance = new Chart(revCanvas, {
+              type: 'bar',
+              data: {
+                labels: ['Revenue', 'Expenses', 'Net Profit'],
+                datasets: [{
+                  label: 'Amount ($)',
+                  data: [totalRevenue, totalExpensesCombined, netProfit],
+                  backgroundColor: [
+                    'rgba(16, 185, 129, 0.85)',
+                    'rgba(244, 63, 94, 0.85)',
+                    netProfit >= 0 ? 'rgba(20, 184, 166, 0.85)' : 'rgba(225, 29, 72, 0.85)'
+                  ],
+                  borderRadius: 8,
+                  maxBarThickness: 56
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: { callbacks: { label: function (ctx) { return fmtMoney(ctx.parsed.y); } } }
+                },
+                scales: {
+                  x: { ticks: { color: textColor, font: { family: 'Inter', weight: '600' } }, grid: { display: false } },
+                  y: { ticks: { color: textColor, font: { family: 'Inter' }, callback: function (v) { return '$' + v; } }, grid: { color: gridColor } }
+                }
+              }
+            });
+          }
+
+          if (catCanvas) {
+            var catTotals = { Purchases: 0, Gas: 0, Mileage: 0, Supplies: 0, Shipping: 0, Fees: 0, Other: 0 };
+            state.expenses.forEach(function (e) {
+              catTotals[e.category] = (catTotals[e.category] || 0) + Number(e.amount || 0);
+            });
+            var entries = Object.keys(catTotals).map(function (k) { return [k, catTotals[k]]; }).filter(function (pair) { return pair[1] > 0; });
+            var labels = entries.length ? entries.map(function (e) { return e[0]; }) : ['No Data'];
+            var values = entries.length ? entries.map(function (e) { return e[1]; }) : [1];
+            var colors = entries.length ? ['#3b82f6', '#f97316', '#f59e0b', '#a855f7', '#06b6d4', '#f43f5e', '#64748b'] : [dark ? '#334155' : '#e2e8f0'];
+
+            if (expCatChartInstance) expCatChartInstance.destroy();
+            expCatChartInstance = new Chart(catCanvas, {
+              type: 'doughnut',
+              data: {
+                labels: labels,
+                datasets: [{
+                  data: values,
+                  backgroundColor: colors,
+                  borderColor: dark ? '#0f172a' : '#ffffff',
+                  borderWidth: 2
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                  legend: { position: 'bottom', labels: { color: textColor, padding: 12, boxWidth: 12, font: { family: 'Inter', size: 11 } } },
+                  tooltip: { callbacks: { label: function (ctx) { return entries.length ? ' ' + ctx.label + ': ' + fmtMoney(ctx.parsed) : ' No expenses logged'; } } }
+                }
+              }
+            });
+          }
+        } catch (err) {
+          if (revCanvas) revCanvas.classList.add('hidden');
+          if (revFallback) revFallback.classList.remove('hidden');
+          if (catCanvas) catCanvas.classList.add('hidden');
+          if (catFallback) catFallback.classList.remove('hidden');
+        }
+      };
 
       // ---- INVENTORY ----
-      function renderInventory() {
+      window.renderInventory = function () {
         var catSelect = document.getElementById('inv-filter-cat');
-        var currentCat = catSelect.value || 'All';
+        var currentCat = catSelect ? (catSelect.value || 'All') : 'All';
         var cats = Array.from(new Set(state.inventory.map(function (i) { return i.category; }).filter(Boolean))).sort();
-        catSelect.innerHTML = '<option value="All">All Categories</option>' + cats.map(function (c) {
-          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
-        }).join('');
-        catSelect.value = cats.indexOf(currentCat) !== -1 ? currentCat : 'All';
+        if (catSelect) {
+          catSelect.innerHTML = '<option value="All">All Categories</option>' + cats.map(function (c) {
+            return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+          }).join('');
+          catSelect.value = cats.indexOf(currentCat) !== -1 ? currentCat : 'All';
+        }
 
-        var q = document.getElementById('inv-search').value.trim().toLowerCase();
+        var q = (document.getElementById('inv-search').value || '').trim().toLowerCase();
         var statusFilter = document.getElementById('inv-filter-status').value;
-        var catFilter = catSelect.value;
+        var catFilter = catSelect ? catSelect.value : 'All';
 
         var counts = { 'In Stock': 0, 'Listed': 0, 'Sold': 0 };
         var activeCost = 0;
@@ -911,6 +989,7 @@
         };
 
         tbody.innerHTML = filtered.map(function (i) {
+          var safeId = escapeHtml(i.id);
           return '<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">' +
             '<td class="px-4 py-3"><p class="font-semibold text-slate-900 dark:text-white">' + escapeHtml(i.name) + '</p>' + (i.sku ? '<p class="text-xs text-slate-400 dark:text-slate-500">SKU: ' + escapeHtml(i.sku) + '</p>' : '') + '</td>' +
             '<td class="px-4 py-3 text-slate-600 dark:text-slate-300">' + escapeHtml(i.category) + '</td>' +
@@ -919,15 +998,15 @@
             '<td class="px-4 py-3 text-right text-slate-600 dark:text-slate-300">' + (i.listedPrice ? fmtMoney(i.listedPrice) : '—') + '</td>' +
             '<td class="px-4 py-3 text-center"><span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ' + (badge[i.status] || 'bg-slate-100 text-slate-700') + '">' + escapeHtml(i.status) + '</span></td>' +
             '<td class="px-4 py-3 text-right whitespace-nowrap space-x-1">' +
-              (i.status !== 'Sold' ? '<button type="button" data-action="mark-sold" data-id="' + escapeHtml(i.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60">Mark Sold</button>' : '') +
-              '<button type="button" data-action="edit-inv" data-id="' + escapeHtml(i.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>' +
-              '<button type="button" data-action="del-inv" data-id="' + escapeHtml(i.id) + '" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50">Delete</button>' +
+              (i.status !== 'Sold' ? '<button type="button" onclick="window.markInventorySold(\'' + safeId + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60">Mark Sold</button>' : '') +
+              '<button type="button" onclick="window.editInventoryItem(\'' + safeId + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>' +
+              '<button type="button" onclick="window.deleteInventoryItem(\'' + safeId + '\')" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50">Delete</button>' +
             '</td>' +
           '</tr>';
         }).join('');
-      }
+      };
 
-      function openInventoryModal(item) {
+      window.openInventoryModal = function (item) {
         document.getElementById('inv-modal-title').textContent = item ? 'Edit Stock Item' : 'Add Stock Item';
         document.getElementById('inv-id').value = item ? item.id : '';
         document.getElementById('inv-name').value = item ? item.name : '';
@@ -937,12 +1016,57 @@
         document.getElementById('inv-cost').value = item ? item.cost : '';
         document.getElementById('inv-listed').value = item && item.listedPrice ? item.listedPrice : '';
         document.getElementById('inv-status').value = item ? item.status : 'In Stock';
-        openModal('modal-inventory');
-      }
+        window.openModal('modal-inventory');
+      };
+
+      window.editInventoryItem = function (id) {
+        var inv = state.inventory.find(function (i) { return i.id === id; });
+        if (inv) window.openInventoryModal(inv);
+      };
+
+      window.markInventorySold = function (id) {
+        var item = state.inventory.find(function (i) { return i.id === id; });
+        if (item) {
+          window.openSaleModal({ invId: item.id, item: item.name, price: item.listedPrice || '', cogs: item.cost || 0, date: todayISO(), platform: 'eBay', fees: '', shipping: '' });
+        }
+      };
+
+      window.deleteInventoryItem = function (id) {
+        state.inventory = state.inventory.filter(function (i) { return i.id !== id; });
+        saveState();
+        window.renderAll();
+        showToast('Item deleted');
+      };
+
+      window.handleInventorySubmit = function (e) {
+        e.preventDefault();
+        var id = document.getElementById('inv-id').value;
+        var obj = {
+          id: id || uid('inv'),
+          name: document.getElementById('inv-name').value.trim(),
+          sku: document.getElementById('inv-sku').value.trim(),
+          category: document.getElementById('inv-category').value.trim(),
+          date: document.getElementById('inv-date').value,
+          cost: Number(document.getElementById('inv-cost').value) || 0,
+          listedPrice: document.getElementById('inv-listed').value ? Number(document.getElementById('inv-listed').value) : 0,
+          status: document.getElementById('inv-status').value
+        };
+        if (id) {
+          var idx = state.inventory.findIndex(function (i) { return i.id === id; });
+          if (idx > -1) state.inventory[idx] = obj;
+          showToast('Inventory item updated');
+        } else {
+          state.inventory.unshift(obj);
+          showToast('Added to inventory');
+        }
+        saveState();
+        window.closeModal('modal-inventory');
+        window.renderAll();
+      };
 
       // ---- EXPENSES ----
-      function renderExpenses() {
-        var q = document.getElementById('exp-search').value.trim().toLowerCase();
+      window.renderExpenses = function () {
+        var q = (document.getElementById('exp-search').value || '').trim().toLowerCase();
         var catFilter = document.getElementById('exp-filter-cat').value;
         var monthFilter = document.getElementById('exp-filter-month').value;
 
@@ -976,31 +1100,68 @@
         empty.classList.add('hidden');
 
         tbody.innerHTML = filtered.map(function (e) {
+          var safeId = escapeHtml(e.id);
           return '<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">' +
             '<td class="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">' + escapeHtml(e.date) + '</td>' +
             '<td class="px-4 py-3"><span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">' + escapeHtml(e.category) + '</span></td>' +
             '<td class="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">' + escapeHtml(e.note) + '</td>' +
             '<td class="px-4 py-3 text-right font-bold text-rose-600 dark:text-rose-400">' + fmtMoney(e.amount) + '</td>' +
             '<td class="px-4 py-3 text-right whitespace-nowrap space-x-1">' +
-              '<button type="button" data-action="edit-exp" data-id="' + escapeHtml(e.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>' +
-              '<button type="button" data-action="del-exp" data-id="' + escapeHtml(e.id) + '" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50">Delete</button>' +
+              '<button type="button" onclick="window.editExpenseItem(\'' + safeId + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>' +
+              '<button type="button" onclick="window.deleteExpenseItem(\'' + safeId + '\')" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50">Delete</button>' +
             '</td>' +
           '</tr>';
         }).join('');
-      }
+      };
 
-      function openExpenseModal(exp) {
+      window.openExpenseModal = function (exp) {
         document.getElementById('exp-modal-title').textContent = exp ? 'Edit Expense' : 'Log Expense';
         document.getElementById('exp-id').value = exp ? exp.id : '';
         document.getElementById('exp-date').value = exp ? exp.date : todayISO();
         document.getElementById('exp-amount').value = exp ? exp.amount : '';
         document.getElementById('exp-category').value = exp ? exp.category : 'Purchases';
         document.getElementById('exp-note').value = exp ? exp.note : '';
-        openModal('modal-expense');
-      }
+        window.openModal('modal-expense');
+      };
+
+      window.editExpenseItem = function (id) {
+        var exp = state.expenses.find(function (x) { return x.id === id; });
+        if (exp) window.openExpenseModal(exp);
+      };
+
+      window.deleteExpenseItem = function (id) {
+        state.expenses = state.expenses.filter(function (x) { return x.id !== id; });
+        state.mileage = state.mileage.filter(function (m) { return m.expenseId !== id; });
+        saveState();
+        window.renderAll();
+        showToast('Expense deleted');
+      };
+
+      window.handleExpenseSubmit = function (e) {
+        e.preventDefault();
+        var id = document.getElementById('exp-id').value;
+        var obj = {
+          id: id || uid('exp'),
+          date: document.getElementById('exp-date').value,
+          amount: Number(document.getElementById('exp-amount').value) || 0,
+          category: document.getElementById('exp-category').value,
+          note: document.getElementById('exp-note').value.trim()
+        };
+        if (id) {
+          var idx = state.expenses.findIndex(function (x) { return x.id === id; });
+          if (idx > -1) state.expenses[idx] = obj;
+          showToast('Expense updated');
+        } else {
+          state.expenses.unshift(obj);
+          showToast('Expense logged');
+        }
+        saveState();
+        window.closeModal('modal-expense');
+        window.renderAll();
+      };
 
       // ---- MILEAGE ----
-      function setMileageMode(mode) {
+      window.setMileageMode = function (mode) {
         mileageMode = mode;
         var directBtn = document.getElementById('mode-direct');
         var odoBtn = document.getElementById('mode-odometer');
@@ -1020,8 +1181,8 @@
           active.forEach(function (c) { odoBtn.classList.add(c); directBtn.classList.remove(c); });
           inactive.forEach(function (c) { odoBtn.classList.remove(c); directBtn.classList.add(c); });
         }
-        updateMileagePreview();
-      }
+        window.updateMileagePreview();
+      };
 
       function getCalculatedMiles() {
         if (mileageMode === 'direct') {
@@ -1033,14 +1194,14 @@
         return end - start;
       }
 
-      function updateMileagePreview() {
+      window.updateMileagePreview = function () {
         var miles = getCalculatedMiles();
         var rate = Math.max(0, Number(document.getElementById('mil-rate').value) || 0);
         document.getElementById('mil-preview-miles').textContent = miles.toFixed(1) + ' miles calculated';
         document.getElementById('mil-preview-total').textContent = fmtMoney(miles * rate);
-      }
+      };
 
-      function renderMileage() {
+      window.renderMileage = function () {
         var dateInput = document.getElementById('mil-date');
         if (dateInput && !dateInput.value) dateInput.value = todayISO();
 
@@ -1063,20 +1224,56 @@
         empty.classList.add('hidden');
 
         tbody.innerHTML = sorted.map(function (m) {
+          var safeId = escapeHtml(m.id);
           return '<tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">' +
             '<td class="px-4 py-3 text-slate-500 dark:text-slate-400 whitespace-nowrap">' + escapeHtml(m.date) + '</td>' +
             '<td class="px-4 py-3 font-medium text-slate-900 dark:text-white">' + escapeHtml(m.desc) + '</td>' +
             '<td class="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">' + Number(m.miles).toFixed(1) + '</td>' +
             '<td class="px-4 py-3 text-right text-slate-500 dark:text-slate-400">$' + Number(m.rate).toFixed(2) + '</td>' +
             '<td class="px-4 py-3 text-right font-bold text-amber-600 dark:text-amber-400">' + fmtMoney(m.deduction) + '</td>' +
-            '<td class="px-4 py-3 text-right whitespace-nowrap"><button type="button" data-action="del-mil" data-id="' + escapeHtml(m.id) + '" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50">Delete</button></td>' +
+            '<td class="px-4 py-3 text-right whitespace-nowrap"><button type="button" onclick="window.deleteMileageItem(\'' + safeId + '\')" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50">Delete</button></td>' +
           '</tr>';
         }).join('');
-      }
+      };
+
+      window.deleteMileageItem = function (id) {
+        var trip = state.mileage.find(function (m) { return m.id === id; });
+        if (trip && trip.expenseId) {
+          state.expenses = state.expenses.filter(function (x) { return x.id !== trip.expenseId; });
+        }
+        state.mileage = state.mileage.filter(function (m) { return m.id !== id; });
+        saveState();
+        window.renderAll();
+        showToast('Mileage trip & linked expense deleted');
+      };
+
+      window.handleMileageSubmit = function (e) {
+        e.preventDefault();
+        var date = document.getElementById('mil-date').value;
+        var desc = document.getElementById('mil-desc').value.trim();
+        var miles = getCalculatedMiles();
+        var rate = Number(document.getElementById('mil-rate').value) || 0;
+        if (miles <= 0) {
+          showToast('Enter valid miles (or end > start odometer).');
+          return;
+        }
+        var deduction = Number((miles * rate).toFixed(2));
+        var expenseId = uid('exp');
+        state.mileage.unshift({ id: uid('mil'), expenseId: expenseId, date: date, desc: desc, miles: miles, rate: rate, deduction: deduction });
+        state.expenses.unshift({ id: expenseId, date: date, category: 'Mileage', amount: deduction, note: 'Mileage: ' + desc + ' (' + miles.toFixed(1) + ' mi @ $' + rate.toFixed(2) + '/mi)' });
+        saveState();
+        window.renderAll();
+        document.getElementById('mil-desc').value = '';
+        document.getElementById('mil-miles').value = '';
+        document.getElementById('mil-start').value = '';
+        document.getElementById('mil-end').value = '';
+        window.updateMileagePreview();
+        showToast('Logged ' + miles.toFixed(1) + ' mi (' + fmtMoney(deduction) + ') to Expenses!');
+      };
 
       // ---- SALES ----
-      function renderSales() {
-        var q = document.getElementById('sale-search').value.trim().toLowerCase();
+      window.renderSales = function () {
+        var q = (document.getElementById('sale-search').value || '').trim().toLowerCase();
         var plat = document.getElementById('sale-filter-platform').value;
 
         var filtered = state.sales.filter(function (s) {
@@ -1106,6 +1303,7 @@
         empty.classList.add('hidden');
 
         tbody.innerHTML = filtered.map(function (s) {
+          var safeId = escapeHtml(s.id);
           var price = Number(s.price || 0);
           var fs = Number(s.fees || 0) + Number(s.shipping || 0);
           var profit = price - fs - Number(s.cogs || 0);
@@ -1120,14 +1318,14 @@
             '<td class="px-4 py-3 text-right font-extrabold ' + (profit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400') + '">' + fmtMoney(profit) + '</td>' +
             '<td class="px-4 py-3 text-right text-xs font-semibold ' + (profit >= 0 ? 'text-teal-600 dark:text-teal-400' : 'text-rose-600 dark:text-rose-400') + '">' + margin + '</td>' +
             '<td class="px-4 py-3 text-right whitespace-nowrap space-x-1">' +
-              '<button type="button" data-action="edit-sale" data-id="' + escapeHtml(s.id) + '" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>' +
-              '<button type="button" data-action="del-sale" data-id="' + escapeHtml(s.id) + '" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50">Delete</button>' +
+              '<button type="button" onclick="window.editSaleItem(\'' + safeId + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">Edit</button>' +
+              '<button type="button" onclick="window.deleteSaleItem(\'' + safeId + '\')" class="px-2 py-1 rounded-lg text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50">Delete</button>' +
             '</td>' +
           '</tr>';
         }).join('');
-      }
+      };
 
-      function updateSaleProfitPreview() {
+      window.updateSaleProfitPreview = function () {
         var price = Number(document.getElementById('sale-price').value) || 0;
         var fees = Number(document.getElementById('sale-fees').value) || 0;
         var ship = Number(document.getElementById('sale-shipping').value) || 0;
@@ -1137,9 +1335,9 @@
         var el = document.getElementById('sale-profit-preview');
         el.textContent = fmtMoney(profit) + ' (' + margin + '%)';
         el.className = 'text-base font-extrabold ' + (profit >= 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-400');
-      }
+      };
 
-      function openSaleModal(prefill) {
+      window.openSaleModal = function (prefill) {
         var isEdit = prefill && prefill.id;
         document.getElementById('sale-modal-title').textContent = isEdit ? 'Edit Sale' : 'Log Sale';
         document.getElementById('sale-id').value = isEdit ? prefill.id : '';
@@ -1151,240 +1349,23 @@
         document.getElementById('sale-fees').value = prefill && prefill.fees !== undefined ? prefill.fees : '';
         document.getElementById('sale-shipping').value = prefill && prefill.shipping !== undefined ? prefill.shipping : '';
         document.getElementById('sale-cogs').value = prefill && prefill.cogs !== undefined ? prefill.cogs : '';
-        updateSaleProfitPreview();
-        openModal('modal-sale');
-      }
+        window.updateSaleProfitPreview();
+        window.openModal('modal-sale');
+      };
 
-      // ---- CSV EXPORT ----
-      function downloadCSV(filename, rows) {
-        var csv = rows.map(function (r) {
-          return r.map(function (v) {
-            return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-          }).join(',');
-        }).join('\n');
-        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('Exported ' + filename);
-      }
+      window.editSaleItem = function (id) {
+        var sale = state.sales.find(function (s) { return s.id === id; });
+        if (sale) window.openSaleModal(sale);
+      };
 
-      function renderAll() {
-        renderDashboard();
-        renderInventory();
-        renderExpenses();
-        renderMileage();
-        renderSales();
-      }
-
-      // ---- EVENT WIRING ----
-      document.querySelectorAll('.nav-tab').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          switchTab(btn.getAttribute('data-tab'));
-        });
-      });
-
-      document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
-      document.getElementById('btn-open-reset').addEventListener('click', function () { openModal('modal-reset'); });
-      document.getElementById('btn-restore-sample').addEventListener('click', function () {
-        state = getSampleData();
+      window.deleteSaleItem = function (id) {
+        state.sales = state.sales.filter(function (s) { return s.id !== id; });
         saveState();
-        closeModal('modal-reset');
-        renderAll();
-        showToast('Sample data reloaded');
-      });
-      document.getElementById('btn-clear-all').addEventListener('click', function () {
-        state = { inventory: [], expenses: [], sales: [], mileage: [] };
-        saveState();
-        closeModal('modal-reset');
-        renderAll();
-        showToast('All data cleared');
-      });
+        window.renderAll();
+        showToast('Sale deleted');
+      };
 
-      // Quick actions
-      document.getElementById('qa-sale').addEventListener('click', function () { openSaleModal(null); });
-      document.getElementById('qa-inv').addEventListener('click', function () { openInventoryModal(null); });
-      document.getElementById('qa-exp').addEventListener('click', function () { openExpenseModal(null); });
-      document.getElementById('qa-mil').addEventListener('click', function () { switchTab('mileage'); });
-
-      // Section buttons
-      document.getElementById('btn-add-inv').addEventListener('click', function () { openInventoryModal(null); });
-      document.getElementById('btn-add-exp').addEventListener('click', function () { openExpenseModal(null); });
-      document.getElementById('btn-add-sale').addEventListener('click', function () { openSaleModal(null); });
-      document.getElementById('btn-goto-mileage').addEventListener('click', function () { switchTab('mileage'); });
-
-      // CSV buttons
-      document.getElementById('btn-export-inv').addEventListener('click', function () {
-        var rows = [['Date Acquired', 'Item', 'SKU', 'Category', 'Cost', 'Listing Price', 'Status']]
-          .concat(state.inventory.map(function (i) { return [i.date, i.name, i.sku || '', i.category, i.cost, i.listedPrice || 0, i.status]; }));
-        downloadCSV('fliptrack-inventory-' + todayISO() + '.csv', rows);
-      });
-      document.getElementById('btn-export-exp').addEventListener('click', function () {
-        var rows = [['Date', 'Category', 'Description', 'Amount']]
-          .concat(state.expenses.map(function (e) { return [e.date, e.category, e.note, e.amount]; }));
-        downloadCSV('fliptrack-expenses-' + todayISO() + '.csv', rows);
-      });
-      document.getElementById('btn-export-mil').addEventListener('click', function () {
-        var rows = [['Date', 'Trip Description', 'Miles', 'Rate ($/mi)', 'Deduction ($)']]
-          .concat(state.mileage.map(function (m) { return [m.date, m.desc, m.miles, m.rate, m.deduction]; }));
-        downloadCSV('fliptrack-mileage-' + todayISO() + '.csv', rows);
-      });
-      document.getElementById('btn-export-sale').addEventListener('click', function () {
-        var rows = [['Date Sold', 'Item', 'Platform', 'Sale Price', 'Fees', 'Shipping', 'Cost Basis', 'Profit', 'Margin (%)']]
-          .concat(state.sales.map(function (s) {
-            var price = Number(s.price || 0);
-            var profit = price - Number(s.fees || 0) - Number(s.shipping || 0) - Number(s.cogs || 0);
-            var margin = price > 0 ? ((profit / price) * 100).toFixed(1) : '0.0';
-            return [s.date, s.item, s.platform, price, s.fees, s.shipping, s.cogs, profit.toFixed(2), margin];
-          }));
-        downloadCSV('fliptrack-sales-' + todayISO() + '.csv', rows);
-      });
-
-      // Filters
-      ['inv-search', 'inv-filter-status', 'inv-filter-cat'].forEach(function (id) {
-        document.getElementById(id).addEventListener('input', renderInventory);
-        document.getElementById(id).addEventListener('change', renderInventory);
-      });
-      ['exp-search', 'exp-filter-cat', 'exp-filter-month'].forEach(function (id) {
-        document.getElementById(id).addEventListener('input', renderExpenses);
-        document.getElementById(id).addEventListener('change', renderExpenses);
-      });
-      ['sale-search', 'sale-filter-platform'].forEach(function (id) {
-        document.getElementById(id).addEventListener('input', renderSales);
-        document.getElementById(id).addEventListener('change', renderSales);
-      });
-
-      // Mileage controls
-      document.getElementById('mode-direct').addEventListener('click', function () { setMileageMode('direct'); });
-      document.getElementById('mode-odometer').addEventListener('click', function () { setMileageMode('odometer'); });
-      ['mil-miles', 'mil-start', 'mil-end', 'mil-rate'].forEach(function (id) {
-        document.getElementById(id).addEventListener('input', updateMileagePreview);
-      });
-
-      // Sale live profit preview
-      ['sale-price', 'sale-fees', 'sale-shipping', 'sale-cogs'].forEach(function (id) {
-        document.getElementById(id).addEventListener('input', updateSaleProfitPreview);
-      });
-
-      // Modal close buttons & backdrop clicks
-      document.querySelectorAll('[data-close]').forEach(function (btn) {
-        btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close')); });
-      });
-      document.querySelectorAll('.modal').forEach(function (m) {
-        m.addEventListener('click', function (e) { if (e.target === m) closeModal(m.id); });
-      });
-
-      // Delegated row actions
-      document.body.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-action]');
-        if (!btn) return;
-        var action = btn.getAttribute('data-action');
-        var id = btn.getAttribute('data-id');
-
-        if (action === 'mark-sold') {
-          var item = state.inventory.find(function (i) { return i.id === id; });
-          if (item) {
-            openSaleModal({ invId: item.id, item: item.name, price: item.listedPrice || '', cogs: item.cost || 0, date: todayISO(), platform: 'eBay', fees: '', shipping: '' });
-          }
-        } else if (action === 'edit-inv') {
-          var inv = state.inventory.find(function (i) { return i.id === id; });
-          if (inv) openInventoryModal(inv);
-        } else if (action === 'del-inv') {
-          state.inventory = state.inventory.filter(function (i) { return i.id !== id; });
-          saveState(); renderAll(); showToast('Item deleted');
-        } else if (action === 'edit-exp') {
-          var exp = state.expenses.find(function (x) { return x.id === id; });
-          if (exp) openExpenseModal(exp);
-        } else if (action === 'del-exp') {
-          state.expenses = state.expenses.filter(function (x) { return x.id !== id; });
-          state.mileage = state.mileage.filter(function (m) { return m.expenseId !== id; });
-          saveState(); renderAll(); showToast('Expense deleted');
-        } else if (action === 'del-mil') {
-          var trip = state.mileage.find(function (m) { return m.id === id; });
-          if (trip && trip.expenseId) state.expenses = state.expenses.filter(function (x) { return x.id !== trip.expenseId; });
-          state.mileage = state.mileage.filter(function (m) { return m.id !== id; });
-          saveState(); renderAll(); showToast('Mileage trip & linked expense deleted');
-        } else if (action === 'edit-sale') {
-          var sale = state.sales.find(function (s) { return s.id === id; });
-          if (sale) openSaleModal(sale);
-        } else if (action === 'del-sale') {
-          state.sales = state.sales.filter(function (s) { return s.id !== id; });
-          saveState(); renderAll(); showToast('Sale deleted');
-        }
-      });
-
-      // Form submissions
-      document.getElementById('form-inventory').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var id = document.getElementById('inv-id').value;
-        var obj = {
-          id: id || uid('inv'),
-          name: document.getElementById('inv-name').value.trim(),
-          sku: document.getElementById('inv-sku').value.trim(),
-          category: document.getElementById('inv-category').value.trim(),
-          date: document.getElementById('inv-date').value,
-          cost: Number(document.getElementById('inv-cost').value) || 0,
-          listedPrice: document.getElementById('inv-listed').value ? Number(document.getElementById('inv-listed').value) : 0,
-          status: document.getElementById('inv-status').value
-        };
-        if (id) {
-          var idx = state.inventory.findIndex(function (i) { return i.id === id; });
-          if (idx > -1) state.inventory[idx] = obj;
-          showToast('Inventory item updated');
-        } else {
-          state.inventory.unshift(obj);
-          showToast('Added to inventory');
-        }
-        saveState(); closeModal('modal-inventory'); renderAll();
-      });
-
-      document.getElementById('form-expense').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var id = document.getElementById('exp-id').value;
-        var obj = {
-          id: id || uid('exp'),
-          date: document.getElementById('exp-date').value,
-          amount: Number(document.getElementById('exp-amount').value) || 0,
-          category: document.getElementById('exp-category').value,
-          note: document.getElementById('exp-note').value.trim()
-        };
-        if (id) {
-          var idx = state.expenses.findIndex(function (x) { return x.id === id; });
-          if (idx > -1) state.expenses[idx] = obj;
-          showToast('Expense updated');
-        } else {
-          state.expenses.unshift(obj);
-          showToast('Expense logged');
-        }
-        saveState(); closeModal('modal-expense'); renderAll();
-      });
-
-      document.getElementById('form-mileage').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var date = document.getElementById('mil-date').value;
-        var desc = document.getElementById('mil-desc').value.trim();
-        var miles = getCalculatedMiles();
-        var rate = Number(document.getElementById('mil-rate').value) || 0;
-        if (miles <= 0) { showToast('Enter valid miles (or end > start odometer).'); return; }
-        var deduction = Number((miles * rate).toFixed(2));
-        var expenseId = uid('exp');
-        state.mileage.unshift({ id: uid('mil'), expenseId: expenseId, date: date, desc: desc, miles: miles, rate: rate, deduction: deduction });
-        state.expenses.unshift({ id: expenseId, date: date, category: 'Mileage', amount: deduction, note: 'Mileage: ' + desc + ' (' + miles.toFixed(1) + ' mi @ $' + rate.toFixed(2) + '/mi)' });
-        saveState(); renderAll();
-        document.getElementById('mil-desc').value = '';
-        document.getElementById('mil-miles').value = '';
-        document.getElementById('mil-start').value = '';
-        document.getElementById('mil-end').value = '';
-        updateMileagePreview();
-        showToast('Logged ' + miles.toFixed(1) + ' mi (' + fmtMoney(deduction) + ') to Expenses!');
-      });
-
-      document.getElementById('form-sale').addEventListener('submit', function (e) {
+      window.handleSaleSubmit = function (e) {
         e.preventDefault();
         var id = document.getElementById('sale-id').value;
         var invId = document.getElementById('sale-inv-id').value || null;
@@ -1411,13 +1392,100 @@
           }
           showToast('Sale logged!');
         }
-        saveState(); closeModal('modal-sale'); renderAll();
-      });
+        saveState();
+        window.closeModal('modal-sale');
+        window.renderAll();
+      };
 
-      // Start app
-      setMileageMode('direct');
-      switchTab('dashboard');
-    });
+      // ---- RESET ----
+      window.restoreSampleData = function () {
+        state = getSampleData();
+        saveState();
+        window.closeModal('modal-reset');
+        window.renderAll();
+        showToast('Sample data reloaded');
+      };
+
+      window.clearAllData = function () {
+        state = { inventory: [], expenses: [], sales: [], mileage: [] };
+        saveState();
+        window.closeModal('modal-reset');
+        window.renderAll();
+        showToast('All data cleared');
+      };
+
+      // ---- CSV EXPORTS ----
+      function downloadCSV(filename, rows) {
+        try {
+          var csv = rows.map(function (r) {
+            return r.map(function (v) {
+              return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            }).join(',');
+          }).join('\n');
+          var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Exported ' + filename);
+        } catch (err) {
+          showToast('Export failed in this browser.');
+        }
+      }
+
+      window.exportInventoryCSV = function () {
+        var rows = [['Date Acquired', 'Item', 'SKU', 'Category', 'Cost', 'Listing Price', 'Status']]
+          .concat(state.inventory.map(function (i) { return [i.date, i.name, i.sku || '', i.category, i.cost, i.listedPrice || 0, i.status]; }));
+        downloadCSV('fliptrack-inventory-' + todayISO() + '.csv', rows);
+      };
+
+      window.exportExpensesCSV = function () {
+        var rows = [['Date', 'Category', 'Description', 'Amount']]
+          .concat(state.expenses.map(function (e) { return [e.date, e.category, e.note, e.amount]; }));
+        downloadCSV('fliptrack-expenses-' + todayISO() + '.csv', rows);
+      };
+
+      window.exportMileageCSV = function () {
+        var rows = [['Date', 'Trip Description', 'Miles', 'Rate ($/mi)', 'Deduction ($)']]
+          .concat(state.mileage.map(function (m) { return [m.date, m.desc, m.miles, m.rate, m.deduction]; }));
+        downloadCSV('fliptrack-mileage-' + todayISO() + '.csv', rows);
+      };
+
+      window.exportSalesCSV = function () {
+        var rows = [['Date Sold', 'Item', 'Platform', 'Sale Price', 'Fees', 'Shipping', 'Cost Basis', 'Profit', 'Margin (%)']]
+          .concat(state.sales.map(function (s) {
+            var price = Number(s.price || 0);
+            var profit = price - Number(s.fees || 0) - Number(s.shipping || 0) - Number(s.cogs || 0);
+            var margin = price > 0 ? ((profit / price) * 100).toFixed(1) : '0.0';
+            return [s.date, s.item, s.platform, price, s.fees, s.shipping, s.cogs, profit.toFixed(2), margin];
+          }));
+        downloadCSV('fliptrack-sales-' + todayISO() + '.csv', rows);
+      };
+
+      window.renderAll = function () {
+        window.renderDashboard();
+        window.renderInventory();
+        window.renderExpenses();
+        window.renderMileage();
+        window.renderSales();
+      };
+
+      function init() {
+        updateStorageBadge();
+        window.setMileageMode('direct');
+        window.switchTab('dashboard');
+      }
+
+      if (document.readyState !== 'loading') {
+        init();
+      } else {
+        document.addEventListener('DOMContentLoaded', init);
+      }
+    })();
   </script>
 </body>
 </html>
